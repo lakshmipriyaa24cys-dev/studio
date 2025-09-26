@@ -20,6 +20,8 @@ export default function Home() {
   const { tasks, updateTask, deleteTask } = useTasks();
   const [activeAlarmTask, setActiveAlarmTask] = useState<Task | null>(null);
   const [activePunishment, setActivePunishment] = useState<{ task: Task; type: PunishmentType } | null>(null);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -80,6 +82,17 @@ export default function Home() {
      triggerPunishment(failedTask);
   };
 
+  const handleEditTask = (task: Task) => {
+    setEditingTask(task);
+    setIsCreateDialogOpen(true);
+  };
+  
+  const handleCloseDialog = () => {
+    setEditingTask(null);
+    setIsCreateDialogOpen(false);
+  };
+
+
   const closePunishment = () => {
     setActivePunishment(null);
   };
@@ -94,9 +107,14 @@ export default function Home() {
       <main className="flex-1 container mx-auto p-4 md:p-8">
         <div className="flex justify-between items-start mb-6">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-foreground">Your<br/>Tasks</h1>
-          <CreateTaskDialog />
+          <CreateTaskDialog
+            isOpen={isCreateDialogOpen}
+            onOpenChange={setIsCreateDialogOpen}
+            onClose={handleCloseDialog}
+            taskToEdit={editingTask}
+          />
         </div>
-        <TaskList tasks={tasks} onComplete={handleCompleteTask} onDelete={deleteTask} />
+        <TaskList tasks={tasks} onComplete={handleCompleteTask} onDelete={deleteTask} onEdit={handleEditTask} />
       </main>
 
       {activeAlarmTask && (

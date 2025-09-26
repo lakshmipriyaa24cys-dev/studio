@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -21,7 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, setHours, setMinutes, setSeconds } from 'date-fns';
+import { format, setHours, setMinutes, setSeconds, parseISO } from 'date-fns';
 import type { Task } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -36,10 +36,18 @@ const formSchema = z.object({
   path: ["alarmTime"],
 });
 
-export function CreateTaskDialog() {
-  const [open, setOpen] = useState(false);
-  const { addTask } = useTasks();
+interface CreateTaskDialogProps {
+  taskToEdit?: Task | null;
+  onClose: () => void;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
+export function CreateTaskDialog({ taskToEdit, onClose, isOpen, onOpenChange }: CreateTaskDialogProps) {
+  const { addTask, updateTask } = useTasks();
   const { toast } = useToast();
+  
+  const isEditMode = !!taskToEdit;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,43 +58,89 @@ export function CreateTaskDialog() {
     },
   });
 
+  useEffect(() => {
+    if (isEditMode && taskToEdit) {
+      form.reset({
+        description: taskToEdit.description,
+        duration: taskToEdit.duration,
+        deadline: parseISO(taskToEdit.deadline),
+        alarmTime: parseISO(taskToEdit.alarmTime),
+        punishmentDescription: taskToEdit.punishment.description,
+      });
+    } else {
+      form.reset({
+        description: '',
+        duration: 30,
+        deadline: undefined,
+        alarmTime: undefined,
+        punishmentDescription: '',
+      });
+    }
+  }, [taskToEdit, isEditMode, form]);
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const newTask: Task = {
-      id: crypto.randomUUID(),
-      description: values.description,
-      duration: values.duration,
-      deadline: values.deadline.toISOString(),
-      alarmTime: values.alarmTime.toISOString(),
-      status: 'pending',
-      alarmTriggered: false,
-      punishment: {
-        type: 'custom',
-        description: values.punishmentDescription,
-      },
-    };
-    addTask(newTask);
-    toast({ title: 'Task Created!', description: `"${values.description}" has been added.` });
-    setOpen(false);
-    form.reset();
+    if (isEditMode && taskToEdit) {
+      const updatedTask: Task = {
+        ...taskToEdit,
+        description: values.description,
+        duration: values.duration,
+        deadline: values.deadline.toISOString(),
+        alarmTime: values.alarmTime.toISOString(),
+        punishment: {
+          ...taskToEdit.punishment,
+          description: values.punishmentDescription,
+        },
+      };
+      updateTask(taskToEdit.id, updatedTask);
+      toast({ title: 'Task Updated!', description: `"${values.description}" has been updated.` });
+    } else {
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        description: values.description,
+        duration: values.duration,
+        deadline: values.deadline.toISOString(),
+        alarmTime: values.alarmTime.toISOString(),
+        status: 'pending',
+        alarmTriggered: false,
+        punishment: {
+          type: 'custom',
+          description: values.punishmentDescription,
+        },
+      };
+      addTask(newTask);
+      toast({ title: 'Task Created!', description: `"${values.description}" has been added.` });
+    }
+    onClose();
   }
 
   const getTimeString = (date: Date | undefined) => {
     if (!date) return '';
     return format(date, 'HH:mm');
   }
+  
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+        onClose();
+    }
+    onOpenChange(open);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Create New Task
-        </Button>
-      </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      {!isEditMode && (
+        <DialogTrigger asChild>
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Create New Task
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Create a New Task</DialogTitle>
-          <DialogDescription>Define your goal and the consequence for failing it.
+          <DialogTitle>{isEditMode ? 'Edit Task' : 'Create a New Task'}</DialogTitle>
+          <DialogDescription>
+            {isEditMode ? 'Update the details of your task.' : 'Define your goal and the consequence for failing it.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -229,7 +283,7 @@ export function CreateTaskDialog() {
             />
 
             <DialogFooter>
-              <Button type="submit">Create Task</Button>
+              <Button type="submit">{isEditMode ? 'Save Changes' : 'Create Task'}</Button>
             </DialogFooter>
           </form>
         </Form>

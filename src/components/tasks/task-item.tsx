@@ -5,13 +5,14 @@ import type { Task } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Target, ShieldAlert, Calendar, Trash2, CheckCircle2 } from 'lucide-react';
+import { Clock, Target, ShieldAlert, Calendar, Trash2, CheckCircle2, Pencil } from 'lucide-react';
 import { parseISO, format, differenceInSeconds, isAfter } from 'date-fns';
 
 interface TaskItemProps {
   task: Task;
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
+  onEdit: (task: Task) => void;
 }
 
 const statusVariantMap: { [key in Task['status']]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
@@ -57,7 +58,7 @@ function Countdown({ targetDate, onEnd }: { targetDate: Date, onEnd: () => void 
   );
 }
 
-export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
+export function TaskItem({ task, onComplete, onDelete, onEdit }: TaskItemProps) {
   const [isCompleteEnabled, setIsCompleteEnabled] = useState(false);
 
   const handleCompletionCheck = () => {
@@ -122,7 +123,7 @@ export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
           </div>
         )}
       </CardContent>
-      <CardFooter className="flex justify-between">
+      <CardFooter className="flex justify-between items-center">
         {task.status === 'started' ? (
           <Button onClick={() => onComplete(task.id)} disabled={!isCompleteEnabled} className="w-full">
             <CheckCircle2 className="mr-2 h-4 w-4" />
@@ -131,10 +132,16 @@ export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
         ) : (
           <div className="w-full" /> 
         )}
-        <Button variant="ghost" size="icon" onClick={() => onDelete(task.id)} className="text-muted-foreground hover:text-destructive">
-          <Trash2 className="h-4 w-4" />
-          <span className="sr-only">Delete Task</span>
-        </Button>
+        <div className="flex">
+            <Button variant="ghost" size="icon" onClick={() => onEdit(task)} className="text-muted-foreground hover:text-primary" disabled={task.status !== 'pending'}>
+                <Pencil className="h-4 w-4" />
+                <span className="sr-only">Edit Task</span>
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onDelete(task.id)} className="text-muted-foreground hover:text-destructive">
+                <Trash2 className="h-4 w-4" />
+                <span className="sr-only">Delete Task</span>
+            </Button>
+        </div>
       </CardFooter>
     </Card>
   );
