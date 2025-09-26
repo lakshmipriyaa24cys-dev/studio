@@ -1,11 +1,10 @@
-export type PunishmentType = 'social' | 'lockout' | 'charity';
+export type PunishmentType = 'social' | 'lockout' | 'charity' | 'custom';
 
 export type TaskStatus = 'pending' | 'started' | 'completed' | 'failed';
 
 export type Punishment = {
   type: PunishmentType;
-  socialShamingMessage?: string;
-  charityDonationThing?: string;
+  description: string;
 };
 
 export type Task = {

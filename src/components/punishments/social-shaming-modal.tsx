@@ -30,7 +30,7 @@ export default function SocialShamingModal({ task, onClose }: SocialShamingModal
 
   useEffect(() => {
     async function getShamingMessage() {
-      if (!task.punishment.socialShamingMessage) {
+      if (!task.punishment.description) {
         setError('No embarrassing message was provided for this task.');
         setIsLoading(false);
         return;
@@ -38,7 +38,7 @@ export default function SocialShamingModal({ task, onClose }: SocialShamingModal
       try {
         setIsLoading(true);
         const response = await generateSocialShamingMessage({
-          embarrassingMessage: task.punishment.socialShamingMessage,
+          embarrassingMessage: task.punishment.description,
         });
         setAiResponse(response);
       } catch (err) {

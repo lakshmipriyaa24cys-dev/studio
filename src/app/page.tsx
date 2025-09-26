@@ -11,6 +11,7 @@ import LockoutOverlay from '@/components/punishments/lockout-overlay';
 import CharityModal from '@/components/punishments/charity-modal';
 import SocialShamingModal from '@/components/punishments/social-shaming-modal';
 import { parseISO, isAfter } from 'date-fns';
+import CustomPunishmentModal from '@/components/punishments/custom-punishment-modal';
 
 const GRACE_PERIOD_MINUTES = 15;
 const LOCKOUT_DURATION_MINUTES = 30;
@@ -121,6 +122,13 @@ export default function Home() {
         <SocialShamingModal
           task={activePunishment.task}
           onClose={closePunishment}
+        />
+      )}
+
+      {activePunishment && activePunishment.type === 'custom' && (
+        <CustomPunishmentModal
+            task={activePunishment.task}
+            onClose={closePunishment}
         />
       )}
     </div>

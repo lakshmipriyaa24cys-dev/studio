@@ -73,7 +73,7 @@ export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
       case 'social': return '🗣️';
       case 'lockout': return '🔒';
       case 'charity': return '💸';
-      default: return '';
+      default: return '💪';
     }
   }
 
@@ -102,7 +102,7 @@ export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
         </div>
         <div className="flex items-center text-sm text-muted-foreground">
           <ShieldAlert className="mr-2 h-4 w-4" />
-          <span className="capitalize">Punishment: {task.punishment.type} {punishmentIcon(task.punishment.type)}</span>
+          <span>Punishment: {task.punishment.description} {punishmentIcon(task.punishment.type)}</span>
         </div>
         {task.status === 'started' && task.startTime && (
           <div className="p-3 bg-primary/10 rounded-md text-center">

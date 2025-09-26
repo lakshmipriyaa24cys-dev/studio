@@ -20,7 +20,7 @@ interface CharityModalProps {
 }
 
 export default function CharityModal({ task, onClose }: CharityModalProps) {
-  const confirmationPhrase = `I failed and must donate $5 to ${task.punishment.charityDonationThing}`;
+  const confirmationPhrase = `I failed and must donate $5 to ${task.punishment.description}`;
   const [inputValue, setInputValue] = useState('');
 
   const isConfirmed = inputValue === confirmationPhrase;
