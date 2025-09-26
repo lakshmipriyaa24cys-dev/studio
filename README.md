@@ -1,5 +1,3 @@
-# Firebase Studio
+# Habit Enforcer
 
-This is a NextJS starter in Firebase Studio.
-
-To get started, take a look at src/app/page.tsx.
+This is "The Accountability Partner" App designed to enforce good habits using timed alarms and pre-defined consequences. Built with Next.js and Firebase Studio.
