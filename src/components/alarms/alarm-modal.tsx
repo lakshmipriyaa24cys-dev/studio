@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -55,6 +55,20 @@ function GracePeriodCountdown({ alarmTime, onEnd }: { alarmTime: string, onEnd: 
 }
 
 export default function AlarmModal({ task, onStart, onDismiss }: AlarmModalProps) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    // Ensure this only runs on the client
+    if (typeof window !== 'undefined') {
+      audioRef.current = new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg');
+      audioRef.current.loop = true;
+      audioRef.current.play().catch(error => console.error("Audio play failed:", error));
+    }
+
+    return () => {
+      audioRef.current?.pause();
+    };
+  }, []);
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -70,6 +84,16 @@ export default function AlarmModal({ task, onStart, onDismiss }: AlarmModalProps
     };
   }, [onDismiss]);
 
+  const handleStart = () => {
+    audioRef.current?.pause();
+    onStart();
+  }
+
+  const handleDismiss = () => {
+    audioRef.current?.pause();
+    onDismiss();
+  }
+
 
   return (
     <Dialog open={true} modal={true}>
@@ -77,7 +101,7 @@ export default function AlarmModal({ task, onStart, onDismiss }: AlarmModalProps
         className="sm:max-w-md bg-accent text-accent-foreground border-accent-foreground/20 animate-pulse-intense"
         onInteractOutside={(e) => {
             e.preventDefault();
-            onDismiss();
+            handleDismiss();
         }}
         hideCloseButton={true}
       >
@@ -91,10 +115,10 @@ export default function AlarmModal({ task, onStart, onDismiss }: AlarmModalProps
         </DialogHeader>
         <div className="my-4 p-4 bg-accent-foreground/10 rounded-lg text-center">
           <p className="text-sm uppercase tracking-wider">Grace Period Remaining</p>
-          <GracePeriodCountdown alarmTime={task.alarmTime} onEnd={onDismiss} />
+          <GracePeriodCountdown alarmTime={task.alarmTime} onEnd={handleDismiss} />
         </div>
         <Button
-          onClick={onStart}
+          onClick={handleStart}
           className="w-full h-12 text-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90"
         >
           Start Task
