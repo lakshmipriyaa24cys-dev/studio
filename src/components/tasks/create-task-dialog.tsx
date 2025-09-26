@@ -46,6 +46,7 @@ export function CreateTaskDialog() {
     defaultValues: {
       description: '',
       duration: 30,
+      punishmentDescription: '',
     },
   });
 
@@ -67,6 +68,11 @@ export function CreateTaskDialog() {
     toast({ title: 'Task Created!', description: `"${values.description}" has been added.` });
     setOpen(false);
     form.reset();
+  }
+
+  const getTimeString = (date: Date | undefined) => {
+    if (!date) return '';
+    return format(date, 'HH:mm');
   }
 
   return (
@@ -146,7 +152,8 @@ export function CreateTaskDialog() {
                                 initialFocus
                             />
                             <div className="p-3 border-t border-border">
-                                <Input type="time" onChange={e => {
+                                <Input type="time" value={getTimeString(field.value)} onChange={e => {
+                                    if (!e.target.value) return;
                                     const [hours, minutes] = e.target.value.split(':');
                                     const newDate = setSeconds(setMinutes(setHours(field.value || new Date(), parseInt(hours)), parseInt(minutes)), 0);
                                     field.onChange(newDate);
@@ -192,7 +199,8 @@ export function CreateTaskDialog() {
                             initialFocus
                         />
                         <div className="p-3 border-t border-border">
-                            <Input type="time" onChange={e => {
+                            <Input type="time" value={getTimeString(field.value)} onChange={e => {
+                                if (!e.target.value) return;
                                 const [hours, minutes] = e.target.value.split(':');
                                 const newDate = setSeconds(setMinutes(setHours(field.value || new Date(), parseInt(hours)), parseInt(minutes)), 0);
                                 field.onChange(newDate);
