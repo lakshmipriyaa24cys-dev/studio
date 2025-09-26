@@ -6,7 +6,7 @@ export function Header() {
       <div className="container flex h-14 items-center">
         <div className="mr-4 flex items-center">
           <Logo className="h-6 w-6 mr-2 text-primary" />
-          <span className="font-bold font-headline">Habit Enforcer</span>
+          <span className="font-bold">Habit Enforcer</span>
         </div>
       </div>
     </header>

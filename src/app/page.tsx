@@ -91,8 +91,8 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1 container mx-auto p-4 md:p-8">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold font-headline text-foreground">Your Tasks</h1>
+        <div className="flex justify-between items-start mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-foreground">Your<br/>Tasks</h1>
           <CreateTaskDialog />
         </div>
         <TaskList tasks={tasks} onComplete={handleCompleteTask} onDelete={deleteTask} />
