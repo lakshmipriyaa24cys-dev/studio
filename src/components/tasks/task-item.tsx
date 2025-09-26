@@ -68,6 +68,15 @@ export function TaskItem({ task, onComplete, onDelete }: TaskItemProps) {
       }
   }
 
+  useEffect(() => {
+    if (task.status === 'started') {
+      setIsCompleteEnabled(true);
+    } else {
+      setIsCompleteEnabled(false);
+    }
+  }, [task.status]);
+
+
   const punishmentIcon = (type: string) => {
     switch (type) {
       case 'social': return '🗣️';
